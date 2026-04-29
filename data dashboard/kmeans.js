@@ -115,7 +115,7 @@
     return result;
   }
 
-  // Label clusters based on aggregate stats
+  // Label clusters based on aggregate stats (thresholds derived from data)
   function labelClusters(features, assignments, k) {
     const groups = Array.from({ length: k }, () => []);
     assignments.forEach((a, i) => groups[a].push(features[i]));
@@ -125,11 +125,23 @@
       return { hhi: m("hhi"), breadth: m("breadth"), avgGrant: m("avgGrant"), avgDur: m("avgDur"), size: g.length };
     });
 
-    // Heuristic naming
+    // Percentile thresholds across all donors so labels adapt to data scale
+    const q = (arr, p) => {
+      const s = arr.slice().sort((a, b) => a - b);
+      const i = Math.max(0, Math.min(s.length - 1, Math.floor(p * (s.length - 1))));
+      return s[i];
+    };
+    const grants = features.map(f => f.avgGrant);
+    const durs   = features.map(f => f.avgDur);
+    const T = {
+      bigGrant: q(grants, 0.66), smallGrant: q(grants, 0.33),
+      longDur:  q(durs,   0.66), shortDur:   q(durs,   0.33),
+    };
+
     const labels = stats.map((s) => {
       if (!s) return "Cluster";
-      if (s.avgGrant > 1500000 && s.avgDur > 40) return "Endowment-Style";
-      if (s.avgGrant < 350000 && s.avgDur < 14) return "Rapid-Response";
+      if (s.avgGrant > T.bigGrant && s.avgDur > T.longDur) return "Endowment-Style";
+      if (s.avgGrant < T.smallGrant && s.avgDur < T.shortDur) return "Rapid-Response";
       if (s.hhi > 0.55) return "Specialist";
       if (s.breadth > 12 || s.hhi < 0.25) return "Generalist";
       return "Diversified";
