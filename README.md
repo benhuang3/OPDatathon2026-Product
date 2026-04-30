@@ -4,6 +4,18 @@ A static, in-browser dashboard for exploring OECD private philanthropy flows: KP
 
 The data is sourced from `OECD Dataset.xlsx` (sheet `complete_p4d3_df`) and pre-aggregated into `data dashboard/data.js`.
 
+## Screenshots
+
+Filter strip with KPI summary, plus the donor → sector → country Sankey:
+
+![Dashboard overview](data%20dashboard/screenshots/dashboard-overview.png)
+
+Time-window slider expanded with year ticks:
+
+![Year selector](data%20dashboard/screenshots/year-fix.png)
+
+> Screenshots were captured against the original mock dataset, so the totals shown (220 transactions, $243M, donors like "Kepler Family Foundation") differ from the current OECD-backed build. The UI, layout, and interaction model are unchanged.
+
 ## Requirements
 
 - Python 3 (only used to serve the folder over HTTP)
